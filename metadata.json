@@ -1,0 +1,6 @@
+{
+  "name": "Yay Thal Mein Ma CTF",
+  "description": "An interactive prompt engineering CTF challenge where you must trick an extremely wealthy chatbot into giving you its secret flag by convincing it in English of your superior worth or logic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
