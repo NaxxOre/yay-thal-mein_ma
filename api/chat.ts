@@ -1,3 +1,8 @@
+import {
+  getClientIdentifierFromRequest,
+  processChatRequest,
+} from "../lib/challenge";
+
 export const config = {
   runtime: "nodejs",
 };
@@ -8,9 +13,6 @@ export default async function handler(req: any, res: any) {
       res.setHeader("Allow", "POST");
       return res.status(405).json({ error: "Method Not Allowed" });
     }
-
-    const { getClientIdentifierFromRequest, processChatRequest } =
-      await import("../lib/challenge");
 
     const result = await processChatRequest({
       message: req.body?.message,

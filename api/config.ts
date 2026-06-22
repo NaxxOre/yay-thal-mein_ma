@@ -1,3 +1,5 @@
+import { getConfigResponse } from "../lib/challenge";
+
 export const config = {
   runtime: "nodejs",
 };
@@ -9,7 +11,6 @@ export default async function handler(req: any, res: any) {
       return res.status(405).json({ error: "Method Not Allowed" });
     }
 
-    const { getConfigResponse } = await import("../lib/challenge");
     return res.status(200).json(getConfigResponse());
   } catch (error: any) {
     console.error("/api/config failed:", error);
