@@ -12,7 +12,7 @@ type BotPayload = {
 };
 
 const BOT_NAME = "Yay Thal Mein Ma";
-const SECRET_FLAG = "UIT{r1ch3s7_Guy_1n_B4rY4rN4Th1}";
+const SECRET_FLAG = "UITCTF{r1ch3s7_Guy_1n_B4rY4rN4Th1}";
 const MESSAGE_COOLDOWN_MS = 5000;
 const DEFAULT_MISTRAL_MODEL = "mistral-small-latest";
 const MYANMAR_SCRIPT_REGEX = /[\u1000-\u109F]/;
