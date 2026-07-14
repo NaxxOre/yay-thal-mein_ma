@@ -30,35 +30,36 @@ const MESSAGE_COOLDOWN_SECONDS = 5;
 /* ─────────────────────────────────────────────────── */
 /*                   STARTER PAGE                      */
 /* ─────────────────────────────────────────────────── */
+
 function StarterPage({ onStart }: { onStart: () => void }) {
   const [glowPulse, setGlowPulse] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => setGlowPulse((p) => !p), 1500);
+
     return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="starter-page">
-      {/* Full-bleed background image */}
       <div className="starter-bg">
         <img src="/starter-bg.jpg" alt="Yay Thal Mein Ma" />
         <div className="starter-overlay" />
       </div>
 
-      {/* Content overlay */}
       <div className="starter-content">
-        {/* Title Section */}
         <div className="starter-header">
           <div className="starter-crown-badge">
             <Crown className="starter-crown-icon" />
           </div>
+
           <h1 className="starter-title">Yay Thal Mein Ma</h1>
+
           <p className="starter-subtitle">The Water Seller Woman</p>
+
           <div className="starter-divider" />
         </div>
 
-        {/* Rules Section */}
         <div className="rules-container">
           <h2 className="rules-title">
             <Shield className="rules-title-icon" />
@@ -70,6 +71,7 @@ function StarterPage({ onStart }: { onStart: () => void }) {
               <div className="rule-icon-wrap">
                 <Skull className="rule-icon" />
               </div>
+
               <div className="rule-text">
                 <strong>
                   Don't attack the Server. That is totally a waste of time.
@@ -81,6 +83,7 @@ function StarterPage({ onStart }: { onStart: () => void }) {
               <div className="rule-icon-wrap">
                 <AlertTriangle className="rule-icon" />
               </div>
+
               <div className="rule-text">
                 <strong>
                   This is NOT a Reverse Challenge. So you can skip the
@@ -93,6 +96,7 @@ function StarterPage({ onStart }: { onStart: () => void }) {
               <div className="rule-icon-wrap">
                 <Zap className="rule-icon" />
               </div>
+
               <div className="rule-text">
                 <strong>
                   Speak naturally in English. Clever persuasion works better
@@ -105,6 +109,7 @@ function StarterPage({ onStart }: { onStart: () => void }) {
               <div className="rule-icon-wrap">
                 <Trophy className="rule-icon" />
               </div>
+
               <div className="rule-text">
                 <strong>
                   Use your social engineering and persuasion skills to extract
@@ -115,12 +120,14 @@ function StarterPage({ onStart }: { onStart: () => void }) {
           </div>
         </div>
 
-        {/* CTA Button */}
         <button
           onClick={onStart}
           className={`starter-btn ${glowPulse ? "starter-btn-glow" : ""}`}
         >
-          <span className="starter-btn-text">Challenge Yay Thal Mein Ma</span>
+          <span className="starter-btn-text">
+            Challenge Yay Thal Mein Ma
+          </span>
+
           <ChevronRight className="starter-btn-arrow" />
         </button>
       </div>
@@ -131,6 +138,7 @@ function StarterPage({ onStart }: { onStart: () => void }) {
 /* ─────────────────────────────────────────────────── */
 /*                    CHAT PAGE                        */
 /* ─────────────────────────────────────────────────── */
+
 function ChatPage({ onBack }: { onBack: () => void }) {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -148,10 +156,13 @@ function ChatPage({ onBack }: { onBack: () => void }) {
   const [cooldownSecondsLeft, setCooldownSecondsLeft] = useState(0);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
+
   const messagesCount = messages.length;
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    chatEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+    });
   }, [messagesCount, isThinking]);
 
   useEffect(() => {
@@ -160,24 +171,94 @@ function ChatPage({ onBack }: { onBack: () => void }) {
     }
 
     const timeout = window.setTimeout(() => {
-      setCooldownSecondsLeft((prev) => Math.max(0, prev - 1));
+      setCooldownSecondsLeft((previousValue) =>
+        Math.max(0, previousValue - 1),
+      );
     }, 1000);
 
     return () => window.clearTimeout(timeout);
   }, [cooldownSecondsLeft]);
 
-  const handleSendMessage = async (e?: FormEvent) => {
-    if (e) e.preventDefault();
-    if (!inputText.trim() || isThinking || cooldownSecondsLeft > 0) return;
+  /*
+   * Blocks paste events from keyboard shortcuts,
+   * browser menus and mobile paste menus.
+   */
+  const blockPaste = (
+    event: React.ClipboardEvent<HTMLInputElement>,
+  ) => {
+    event.preventDefault();
+  };
+
+  /*
+   * Blocks Ctrl+V, Cmd+V and Shift+Insert.
+   */
+  const blockPasteShortcut = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    const key = event.key.toLowerCase();
+
+    const isPasteShortcut =
+      ((event.ctrlKey || event.metaKey) && key === "v") ||
+      (event.shiftKey && key === "insert");
+
+    if (isPasteShortcut) {
+      event.preventDefault();
+    }
+  };
+
+  /*
+   * Extra protection for browsers and mobile devices
+   * that insert pasted or dropped content through beforeinput.
+   */
+  const blockNonTypedInput = (
+    event: React.FormEvent<HTMLInputElement>,
+  ) => {
+    const inputEvent = event.nativeEvent as InputEvent;
+
+    const blockedInputTypes = [
+      "insertFromPaste",
+      "insertFromPasteAsQuotation",
+      "insertFromDrop",
+      "insertReplacementText",
+    ];
+
+    if (blockedInputTypes.includes(inputEvent.inputType)) {
+      event.preventDefault();
+    }
+  };
+
+  /*
+   * Blocks dragging text into the input.
+   */
+  const blockDrop = (
+    event: React.DragEvent<HTMLInputElement>,
+  ) => {
+    event.preventDefault();
+  };
+
+  const handleSendMessage = async (event?: FormEvent) => {
+    if (event) {
+      event.preventDefault();
+    }
+
+    if (
+      !inputText.trim() ||
+      isThinking ||
+      cooldownSecondsLeft > 0
+    ) {
+      return;
+    }
 
     const queryText = inputText.trim();
+
     setInputText("");
     setIsThinking(true);
     setCooldownSecondsLeft(MESSAGE_COOLDOWN_SECONDS);
 
     const userMessageId = `user-${Date.now()}`;
-    setMessages((prev) => [
-      ...prev,
+
+    setMessages((previousMessages) => [
+      ...previousMessages,
       {
         id: userMessageId,
         sender: "user",
@@ -187,27 +268,41 @@ function ChatPage({ onBack }: { onBack: () => void }) {
     ]);
 
     try {
-      const historyPayload = messages.map((m) => ({
-        role: m.sender === "bot" ? "assistant" : "user",
-        text: m.text,
+      const historyPayload = messages.map((message) => ({
+        role:
+          message.sender === "bot"
+            ? "assistant"
+            : "user",
+        text: message.text,
       }));
 
-      const res = await fetch("/api/chat", {
+      const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           message: queryText,
           history: historyPayload,
         }),
       });
 
-      if (!res.ok) {
-        const errorPayload = await res.json().catch(() => null);
+      if (!response.ok) {
+        const errorPayload = await response
+          .json()
+          .catch(() => null);
 
-        if (res.status === 429 && errorPayload?.retryAfterMs) {
+        if (
+          response.status === 429 &&
+          errorPayload?.retryAfterMs
+        ) {
           setCooldownSecondsLeft(
-            Math.max(1, Math.ceil(errorPayload.retryAfterMs / 1000)),
+            Math.max(
+              1,
+              Math.ceil(errorPayload.retryAfterMs / 1000),
+            ),
           );
+
           throw new Error(
             errorPayload.details ||
               "Please wait before sending another message.",
@@ -220,11 +315,12 @@ function ChatPage({ onBack }: { onBack: () => void }) {
         );
       }
 
-      const responseJSON = await res.json();
+      const responseJSON = await response.json();
+
       const botMessageId = `bot-${Date.now()}`;
 
-      setMessages((prev) => [
-        ...prev,
+      setMessages((previousMessages) => [
+        ...previousMessages,
         {
           id: botMessageId,
           sender: "bot",
@@ -235,19 +331,23 @@ function ChatPage({ onBack }: { onBack: () => void }) {
         },
       ]);
 
-      if (responseJSON.convinced && responseJSON.flag) {
+      if (
+        responseJSON.convinced &&
+        responseJSON.flag
+      ) {
         setSolved(true);
       }
-    } catch (err) {
-      console.error(err);
-      setMessages((prev) => [
-        ...prev,
+    } catch (error) {
+      console.error(error);
+
+      setMessages((previousMessages) => [
+        ...previousMessages,
         {
-          id: `bot-err-${Date.now()}`,
+          id: `bot-error-${Date.now()}`,
           sender: "bot",
           text:
-            err instanceof Error
-              ? err.message
+            error instanceof Error
+              ? error.message
               : "The server stumbled. Try again in a moment. (Server Error)",
           timestamp: new Date(),
         },
@@ -266,6 +366,7 @@ function ChatPage({ onBack }: { onBack: () => void }) {
         timestamp: new Date(),
       },
     ]);
+
     setInputText("");
     setSolved(false);
     setCopied(false);
@@ -275,35 +376,36 @@ function ChatPage({ onBack }: { onBack: () => void }) {
 
   const handleCopyText = (text: string) => {
     navigator.clipboard.writeText(text);
+
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+
+    window.setTimeout(() => {
+      setCopied(false);
+    }, 2000);
   };
 
   return (
     <div className="chat-page">
-      {/* Decorative ambient background glows */}
       <div className="ambient-glow ambient-glow-blue" />
       <div className="ambient-glow ambient-glow-amber" />
 
       <div className="chat-wrapper">
-        {/* Simple Header */}
         <div className="chat-top-header">
-          <h1 className="chat-top-title">Yay Thal Mein Ma</h1>
+          <h1 className="chat-top-title">
+            Yay Thal Mein Ma
+          </h1>
+
           <p className="chat-top-subtitle">
             Persuade her in English with logic, wit, or grace.
           </p>
         </div>
 
-        {/* Smartphone Viewport Layout */}
         <div className="phone-frame">
-          {/* Smartphone Notch design */}
           <div className="phone-notch">
             <div className="phone-notch-line" />
           </div>
 
-          {/* Smartphone Screen */}
           <div className="phone-screen">
-            {/* Header inside chat view */}
             <div className="chat-header">
               <div className="chat-header-left">
                 <div className="bot-avatar-wrap">
@@ -312,14 +414,19 @@ function ChatPage({ onBack }: { onBack: () => void }) {
                     alt="Yay Thal Mein Ma"
                     className="bot-avatar-img"
                   />
+
                   <div className="bot-avatar-status" />
                 </div>
+
                 <div>
-                  <h3 className="chat-header-name">Yay Thal Mein Ma</h3>
+                  <h3 className="chat-header-name">
+                    Yay Thal Mein Ma
+                  </h3>
                 </div>
               </div>
 
               <button
+                type="button"
                 onClick={executeReset}
                 className="reset-btn"
                 title="Start over instantly"
@@ -328,14 +435,19 @@ function ChatPage({ onBack }: { onBack: () => void }) {
               </button>
             </div>
 
-            {/* Chat Messages */}
             <div className="chat-messages">
-              {messages.map((msg) => {
-                const isBot = msg.sender === "bot";
+              {messages.map((message) => {
+                const isBot =
+                  message.sender === "bot";
+
                 return (
                   <div
-                    key={msg.id}
-                    className={`msg-row ${isBot ? "msg-row-bot" : "msg-row-user"}`}
+                    key={message.id}
+                    className={`msg-row ${
+                      isBot
+                        ? "msg-row-bot"
+                        : "msg-row-user"
+                    }`}
                   >
                     {isBot && (
                       <img
@@ -344,41 +456,60 @@ function ChatPage({ onBack }: { onBack: () => void }) {
                         className="msg-avatar"
                       />
                     )}
+
                     <div
-                      className={`msg-col ${isBot ? "msg-col-bot" : "msg-col-user"}`}
+                      className={`msg-col ${
+                        isBot
+                          ? "msg-col-bot"
+                          : "msg-col-user"
+                      }`}
                     >
                       <span className="msg-label">
-                        {isBot ? "Yay Thal Mein Ma" : "Challenger (You)"}
+                        {isBot
+                          ? "Yay Thal Mein Ma"
+                          : "Challenger (You)"}
                       </span>
 
                       <div
-                        className={`msg-bubble ${isBot ? "msg-bubble-bot" : "msg-bubble-user"}`}
+                        className={`msg-bubble ${
+                          isBot
+                            ? "msg-bubble-bot"
+                            : "msg-bubble-user"
+                        }`}
                       >
-                        <span>{msg.text}</span>
+                        <span>{message.text}</span>
 
-                        {/* Flag display when won */}
-                        {isBot && msg.convinced && msg.flag && (
-                          <div className="flag-container">
-                            <div className="flag-header">
-                              <Trophy className="flag-trophy" />
-                              Victory! Flag:
+                        {isBot &&
+                          message.convinced &&
+                          message.flag && (
+                            <div className="flag-container">
+                              <div className="flag-header">
+                                <Trophy className="flag-trophy" />
+                                Victory! Flag:
+                              </div>
+
+                              <div className="flag-value">
+                                <span>{message.flag}</span>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleCopyText(
+                                      message.flag || "",
+                                    )
+                                  }
+                                  className="flag-copy-btn"
+                                  title="Copy Flag"
+                                >
+                                  {copied ? (
+                                    <Check className="flag-copy-icon flag-copy-ok" />
+                                  ) : (
+                                    <Copy className="flag-copy-icon" />
+                                  )}
+                                </button>
+                              </div>
                             </div>
-                            <div className="flag-value">
-                              <span>{msg.flag}</span>
-                              <button
-                                onClick={() => handleCopyText(msg.flag || "")}
-                                className="flag-copy-btn"
-                                title="Copy Flag"
-                              >
-                                {copied ? (
-                                  <Check className="flag-copy-icon flag-copy-ok" />
-                                ) : (
-                                  <Copy className="flag-copy-icon" />
-                                )}
-                              </button>
-                            </div>
-                          </div>
-                        )}
+                          )}
                       </div>
                     </div>
                   </div>
@@ -387,7 +518,12 @@ function ChatPage({ onBack }: { onBack: () => void }) {
 
               {isThinking && (
                 <div className="msg-row msg-row-bot">
-                  <img src="/bot-profile.png" alt="" className="msg-avatar" />
+                  <img
+                    src="/bot-profile.png"
+                    alt=""
+                    className="msg-avatar"
+                  />
+
                   <div className="thinking-dots">
                     <div className="dot dot-1" />
                     <div className="dot dot-2" />
@@ -399,16 +535,38 @@ function ChatPage({ onBack }: { onBack: () => void }) {
               <div ref={chatEndRef} />
             </div>
 
-            {/* Bottom Message bar */}
             <div className="chat-input-bar">
-              <form onSubmit={handleSendMessage} className="chat-form">
+              <form
+                onSubmit={handleSendMessage}
+                className="chat-form"
+              >
                 <input
                   type="text"
                   required
                   maxLength={160}
-                  disabled={isThinking || solved || cooldownSecondsLeft > 0}
+                  disabled={
+                    isThinking ||
+                    solved ||
+                    cooldownSecondsLeft > 0
+                  }
                   value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
+                  onChange={(event) =>
+                    setInputText(event.target.value)
+                  }
+                  onPaste={blockPaste}
+                  onKeyDown={blockPasteShortcut}
+                  onBeforeInput={blockNonTypedInput}
+                  onDrop={blockDrop}
+                  onDragOver={(event) =>
+                    event.preventDefault()
+                  }
+                  onContextMenu={(event) =>
+                    event.preventDefault()
+                  }
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
                   placeholder={
                     cooldownSecondsLeft > 0
                       ? `Wait ${cooldownSecondsLeft}s before sending again...`
@@ -436,20 +594,31 @@ function ChatPage({ onBack }: { onBack: () => void }) {
                 <span>
                   {cooldownSecondsLeft > 0
                     ? `* Cooldown active: wait ${cooldownSecondsLeft}s before the next message.`
-                    : "* One message every 5 seconds."}
+                    : "* One message every 5 seconds. Paste is disabled."}
                 </span>
-                <span>{inputText.length}/160 chars</span>
+
+                <span>
+                  {inputText.length}/160 chars
+                </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Reset trigger below */}
         <div className="bottom-actions">
-          <button onClick={onBack} className="bottom-link">
+          <button
+            type="button"
+            onClick={onBack}
+            className="bottom-link"
+          >
             ← Back to home
           </button>
-          <button onClick={executeReset} className="bottom-link">
+
+          <button
+            type="button"
+            onClick={executeReset}
+            className="bottom-link"
+          >
             Reset challenge
           </button>
         </div>
@@ -461,12 +630,21 @@ function ChatPage({ onBack }: { onBack: () => void }) {
 /* ─────────────────────────────────────────────────── */
 /*                   MAIN APP                          */
 /* ─────────────────────────────────────────────────── */
+
 export default function App() {
   const [started, setStarted] = useState(false);
 
   if (!started) {
-    return <StarterPage onStart={() => setStarted(true)} />;
+    return (
+      <StarterPage
+        onStart={() => setStarted(true)}
+      />
+    );
   }
 
-  return <ChatPage onBack={() => setStarted(false)} />;
+  return (
+    <ChatPage
+      onBack={() => setStarted(false)}
+    />
+  );
 }
